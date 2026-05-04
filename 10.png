@@ -1,0 +1,6 @@
+package objetosJuego;
+
+public class Constantes {
+        public static final double FIRERATE=300;
+
+}

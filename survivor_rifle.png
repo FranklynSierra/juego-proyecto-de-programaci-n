@@ -1,0 +1,45 @@
+package objetosJuego;
+
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.geom.AffineTransform;
+import java.awt.image.BufferedImage;
+
+import Estado.EstadoJuego;
+import graphics.Assets;
+import main.Ventana;
+import matematica.Vector2D;
+
+public class Disparo extends Movimiento {
+    
+    public Disparo(Vector2D posicion, Vector2D velocidad, double maxVel, double angulo,BufferedImage texture,EstadoJuego estadoJuego) {
+        super(posicion, velocidad, maxVel, texture,estadoJuego);
+         this.angulo = angulo;
+        this.velocidad = velocidad.scale(maxVel);
+    }
+
+    @Override
+    public void update() {
+        posicion = posicion.add(velocidad);
+        if (posicion.getX()<0 || posicion.getX()>Ventana.ancho ||
+        posicion.getY()< 0 || posicion.getY()>Ventana.altura) {
+            estadoJuego.getMovimientos().remove(this);
+            
+        }
+    }
+    @Override
+    public void draw(Graphics g) {
+        // TODO Auto-generated method stub
+        Graphics2D g2d = (Graphics2D) g; 
+        
+        at = AffineTransform.getTranslateInstance(posicion.getX()-width/2, posicion.getY());
+        at.rotate(angulo, width / 2,0);
+        ;
+        g2d.drawImage(Assets.pistol, at, null);
+    }
+
+
+
+
+    
+}

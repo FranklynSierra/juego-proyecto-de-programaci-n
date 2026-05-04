@@ -1,0 +1,59 @@
+package objetosJuego;
+
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.geom.AffineTransform;
+import java.awt.image.BufferedImage;
+
+import Estado.EstadoJuego;
+import graphics.Assets;
+import matematica.Vector2D;
+
+public class Zombie extends Movimiento {
+    private Vector2D heading;
+    private Vector2D aceleracion;
+    private final double Acc = 0.05;// cuanto queremos que acelere el personaje
+    private Cronometro fireRate;
+
+    public Zombie(Vector2D posicion, Vector2D velocidad, double maxVel, BufferedImage texture,
+            EstadoJuego estadoJuego) {
+        super(posicion, velocidad, maxVel, texture, estadoJuego);
+        heading = new Vector2D(0, 1); // Inicializa la dirección hacia la derecha
+        aceleracion = new Vector2D();
+        fireRate = new Cronometro();
+    }
+
+    @Override
+    public void update() {
+       posicion=posicion.add(velocidad);
+         heading = heading.setDirection(angulo - Math.PI / 2);
+             if (posicion.getX() > 1000) {
+            posicion.setX(0);
+        }
+        if (posicion.getY() > 500) {
+            posicion.setY(0);
+        }
+        if (posicion.getX() < 0) {
+            posicion.setX(1000);
+        }
+        if (posicion.getY() < 0) {
+            posicion.setY(500);
+        }
+     velocidad = velocidad.add(aceleracion);
+
+        velocidad.limit(maxVel);
+
+       
+        // Implementar lógica de movimiento del zombie aquí
+        // Por ejemplo, moverse hacia el jugador o en una dirección aleatoria
+    }
+
+    @Override
+    public void draw(Graphics g) {
+         Graphics2D g2d = (Graphics2D) g;
+        at = AffineTransform.getTranslateInstance(posicion.getX(), posicion.getY());
+        at.rotate(angulo, width / 2, height / 2);
+        g2d.drawImage(Assets.zombie, at, null);
+    }
+    
+}

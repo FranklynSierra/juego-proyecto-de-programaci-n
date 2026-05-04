@@ -1,0 +1,29 @@
+package objetosJuego;
+import java.awt.Graphics;
+import java.awt.geom.AffineTransform;
+import java.awt.image.BufferedImage;
+
+import Estado.EstadoJuego;
+import matematica.Vector2D;
+
+public abstract class Movimiento extends ObjetoJuego{
+
+    protected Vector2D velocidad;
+    protected AffineTransform at;
+    protected double angulo;
+    protected double maxVel;
+    protected int width,height;
+    protected EstadoJuego estadoJuego;
+
+    public Movimiento(Vector2D posicion,Vector2D velocidad,double maxVel, BufferedImage texture,EstadoJuego estadoJuego) {
+        super(posicion, texture);
+        this.velocidad = velocidad;
+        this.maxVel=maxVel;
+        this.estadoJuego=estadoJuego;
+        angulo=0;
+        at = new AffineTransform();
+        		 width = texture.getWidth();
+		height = texture.getHeight();
+    }
+}
+

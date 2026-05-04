@@ -1,0 +1,87 @@
+package objetosJuego;
+
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.geom.AffineTransform;
+import java.awt.image.BufferedImage;
+import Estado.EstadoJuego;
+import graphics.Assets;
+import input.KeyBoard;
+import main.Ventana;
+import matematica.Vector2D;
+import objetosJuego.Movimiento;
+
+public class jugador extends Movimiento {
+    private Vector2D heading;
+    private Vector2D aceleracion;
+    private final double Acc = 0.05;// cuanto queremos que acelere el personaje
+    private Cronometro fireRate;
+
+    public jugador(Vector2D posicion, Vector2D velocity, double maxVel, BufferedImage texture,
+            EstadoJuego estadoJuego) {
+        super(posicion, velocity, maxVel, texture, estadoJuego);
+        heading = new Vector2D(0, 1); // Inicializa la dirección hacia la derecha
+        aceleracion = new Vector2D();
+        fireRate = new Cronometro();
+
+    }
+
+    @Override
+    public void update() {
+        heading = heading.setDirection(angulo - Math.PI / 2);
+        if (KeyBoard.shoot && !fireRate.isRunning()) {
+            estadoJuego.getMovimientos().add(0,
+                    new Disparo(getCenter().add(heading.scale(width)), heading, 5, angulo, Assets.pistol, estadoJuego));
+            fireRate.run((long) Constantes.FIRERATE);
+        }
+        if (KeyBoard.LEFT) {
+            angulo -= Math.PI / 20;
+        }
+        if (KeyBoard.RIGHT) {
+            angulo += Math.PI / 20;
+        }
+        if (KeyBoard.UP) {
+            aceleracion = heading.scale(Acc); // Movimiento hacia adelante
+        } else if (KeyBoard.DOWN) {
+            aceleracion = heading.scale(-Acc); // Movimiento hacia atrás
+        } else {
+            if (velocidad.getMagnitude() != 0) {
+                aceleracion = (velocidad.scale(-1).normalize().scale(Acc)); // Frenado
+            }
+        }
+        velocidad = velocidad.add(aceleracion);
+
+        velocidad.limit(maxVel);
+
+        posicion = posicion.add(velocidad);
+    
+        if (posicion.getX() > 1000) {
+            posicion.setX(0);
+        }
+        if (posicion.getY() > 500) {
+            posicion.setY(0);
+        }
+        if (posicion.getX() < 0) {
+            posicion.setX(1000);
+        }
+        if (posicion.getY() < 0) {
+            posicion.setY(500);
+        }
+
+        fireRate.update();
+    }
+
+    public Vector2D getCenter() {
+        return new Vector2D(posicion.getX() + width / 2, posicion.getY() + height / 2);
+    }
+
+    @Override
+    public void draw(Graphics g) {
+        Graphics2D g2d = (Graphics2D) g;
+        at = AffineTransform.getTranslateInstance(posicion.getX(), posicion.getY());
+        at.rotate(angulo, width / 2, height / 2);
+        g2d.drawImage(Assets.player, at, null);
+
+    }
+
+}
